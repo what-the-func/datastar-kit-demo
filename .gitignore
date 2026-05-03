@@ -1,0 +1,26 @@
+# Build artifacts
+/datastar-demo
+*.exe
+*.test
+*.out
+
+# Local environment / state
+/tmp/
+*.log
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Claude / agent scratch
+/.agents/
+/.claude/
+
+# Local kit/skill state
+/skills-lock.json
+
+# Local diagrams server scratch
+/diagrams/.tmp/

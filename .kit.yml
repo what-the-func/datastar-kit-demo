@@ -1,0 +1,9 @@
+mcpServers:
+  playwright:
+    type: local
+    command: ["npx", "-y", "playwriter@latest"]
+
+  excalidraw:
+    type: remote
+    url: "https://mcp.excalidraw.com"
+    noOAuth: true

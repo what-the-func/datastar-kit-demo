@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 880" font-family="ui-sans-serif, system-ui, sans-serif">
+  <style>
+    .title { font-size: 26px; font-weight: 600; fill: #1e1e1e; }
+    .sub   { font-size: 16px; fill: #555; }
+    .zone-label { font-size: 18px; font-weight: 600; }
+    .box-title { font-size: 16px; font-weight: 600; fill: #1e1e1e; }
+    .box-sub   { font-size: 13px; fill: #444; }
+    .arrow-label { font-size: 13px; }
+    .key { font-size: 16px; fill: #15803d; font-weight: 500; }
+    .session-label { font-size: 14px; font-weight: 600; fill: #7c3aed; }
+  </style>
+
+  <!-- Title -->
+  <text x="620" y="40" text-anchor="middle" class="title">1. Overall Architecture</text>
+  <text x="620" y="65" text-anchor="middle" class="sub">Each page load = a brand-new isolated session</text>
+
+  <!-- Browser zone -->
+  <rect x="40" y="100" width="380" height="660" rx="14" fill="#dbe4ff" fill-opacity="0.5" stroke="#4a9eed"/>
+  <text x="60" y="125" class="zone-label" fill="#2563eb">Browser</text>
+
+  <!-- Server zone -->
+  <rect x="500" y="100" width="700" height="660" rx="14" fill="#e5dbff" fill-opacity="0.5" stroke="#8b5cf6"/>
+  <text x="520" y="125" class="zone-label" fill="#7c3aed">Go Server</text>
+
+  <!-- Browser boxes -->
+  <g>
+    <rect x="80" y="160" width="300" height="80" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+    <text x="230" y="190" text-anchor="middle" class="box-title">HTML shell</text>
+    <text x="230" y="215" text-anchor="middle" class="box-sub">cookie: session_id=abc…</text>
+  </g>
+  <g>
+    <rect x="80" y="280" width="300" height="80" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+    <text x="230" y="310" text-anchor="middle" class="box-title">Datastar runtime</text>
+    <text x="230" y="335" text-anchor="middle" class="box-sub">(reads data-* attrs)</text>
+  </g>
+  <g>
+    <rect x="80" y="400" width="300" height="80" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+    <text x="230" y="430" text-anchor="middle" class="box-title">#messages DOM</text>
+    <text x="230" y="455" text-anchor="middle" class="box-sub">(message bubbles)</text>
+  </g>
+  <g>
+    <rect x="80" y="540" width="300" height="80" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+    <text x="230" y="570" text-anchor="middle" class="box-title">&lt;form&gt;</text>
+    <text x="230" y="595" text-anchor="middle" class="box-sub">data-on:submit</text>
+  </g>
+
+  <!-- Endpoints -->
+  <g>
+    <rect x="540" y="160" width="260" height="80" rx="10" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="670" y="190" text-anchor="middle" class="box-title">GET /</text>
+    <text x="670" y="215" text-anchor="middle" class="box-sub">creates new session, sets cookie</text>
+  </g>
+  <g>
+    <rect x="540" y="280" width="260" height="80" rx="10" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="670" y="310" text-anchor="middle" class="box-title">GET /updates</text>
+    <text x="670" y="335" text-anchor="middle" class="box-sub">(SSE — long-lived)</text>
+  </g>
+  <g>
+    <rect x="540" y="540" width="260" height="80" rx="10" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="670" y="570" text-anchor="middle" class="box-title">POST /messages</text>
+    <text x="670" y="595" text-anchor="middle" class="box-sub">(returns 204 No Content)</text>
+  </g>
+
+  <!-- Session store + per-session containers -->
+  <rect x="850" y="160" width="320" height="500" rx="12" fill="#fff3bf" fill-opacity="0.4" stroke="#f59e0b" stroke-dasharray="6 4"/>
+  <text x="870" y="180" class="zone-label" fill="#9a5030">sessionStore (map)</text>
+
+  <!-- Session A -->
+  <g>
+    <rect x="870" y="200" width="280" height="180" rx="10" fill="#eebefa" fill-opacity="0.6" stroke="#a855f7" stroke-width="2"/>
+    <text x="885" y="220" class="session-label">session "abc…"  (this tab)</text>
+    <rect x="885" y="232" width="250" height="40" rx="6" fill="#fff" stroke="#a855f7"/>
+    <text x="1010" y="257" text-anchor="middle" class="box-sub">events chan (buf 64)</text>
+    <rect x="885" y="282" width="250" height="40" rx="6" fill="#fff" stroke="#a855f7"/>
+    <text x="1010" y="307" text-anchor="middle" class="box-sub">*kit.Kit (own LLM history)</text>
+    <rect x="885" y="332" width="250" height="36" rx="6" fill="#fff" stroke="#a855f7"/>
+    <text x="1010" y="355" text-anchor="middle" class="box-sub">id counter, mutex</text>
+  </g>
+
+  <!-- Session B (other tab) -->
+  <g>
+    <rect x="870" y="400" width="280" height="100" rx="10" fill="#eebefa" fill-opacity="0.3" stroke="#a855f7" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="885" y="420" class="session-label" fill-opacity="0.6">session "xyz…" (another tab)</text>
+    <text x="885" y="445" class="box-sub" fill-opacity="0.6">own events chan</text>
+    <text x="885" y="465" class="box-sub" fill-opacity="0.6">own *kit.Kit, own memory</text>
+    <text x="885" y="488" class="box-sub" fill-opacity="0.6">fully independent</text>
+  </g>
+  <text x="1010" y="525" text-anchor="middle" class="box-sub" fill-opacity="0.5">… one entry per page load …</text>
+
+  <!-- LLM box -->
+  <g>
+    <rect x="900" y="600" width="220" height="60" rx="10" fill="#fff3bf" stroke="#f59e0b" stroke-width="2"/>
+    <text x="1010" y="625" text-anchor="middle" class="box-title">LLM</text>
+    <text x="1010" y="648" text-anchor="middle" class="box-sub">(kimi-k2.5)</text>
+  </g>
+
+  <!-- Arrow defs -->
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#22c55e"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/>
+    </marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b5cf6"/>
+    </marker>
+    <marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="ablk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e1e1e"/>
+    </marker>
+  </defs>
+
+  <!-- Browser → Server arrows -->
+  <line x1="380" y1="200" x2="540" y2="200" stroke="#1e1e1e" stroke-width="2.5" marker-end="url(#ablk)"/>
+  <text x="460" y="190" text-anchor="middle" class="arrow-label">page load</text>
+
+  <line x1="380" y1="320" x2="540" y2="320" stroke="#22c55e" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="460" y="310" text-anchor="middle" class="arrow-label" fill="#15803d">SSE patches</text>
+
+  <line x1="380" y1="580" x2="540" y2="580" stroke="#ef4444" stroke-width="2.5" marker-end="url(#ar)"/>
+  <text x="460" y="570" text-anchor="middle" class="arrow-label" fill="#b91c1c">POST $input</text>
+
+  <!-- Server → session arrows (cookie-based lookup) -->
+  <line x1="800" y1="200" x2="870" y2="240" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ap)"/>
+  <line x1="800" y1="320" x2="870" y2="270" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ap)"/>
+  <line x1="800" y1="580" x2="870" y2="320" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ap)"/>
+  <text x="835" y="378" class="arrow-label" fill="#7c3aed" font-style="italic">cookie → session</text>
+
+  <!-- Session → LLM -->
+  <line x1="1010" y1="368" x2="1010" y2="600" stroke="#f59e0b" stroke-width="2" marker-end="url(#ay)"/>
+
+  <!-- Key takeaways -->
+  <text x="40" y="790" class="key">Key idea: one session per page load. Each session has its own kit instance,</text>
+  <text x="40" y="815" class="key">its own conversation memory, its own SSE channel. No cross-tab leakage.</text>
+</svg>

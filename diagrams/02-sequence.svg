@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" font-family="ui-sans-serif, system-ui, sans-serif">
+  <style>
+    .title { font-size: 26px; font-weight: 600; fill: #1e1e1e; }
+    .sub   { font-size: 16px; fill: #555; }
+    .actor { font-size: 16px; font-weight: 600; fill: #1e1e1e; }
+    .msg   { font-size: 13px; }
+    .note  { font-size: 13px; fill: #15803d; font-style: italic; }
+  </style>
+
+  <text x="550" y="40" text-anchor="middle" class="title">2. How Datastar Communicates</text>
+  <text x="550" y="65" text-anchor="middle" class="sub">Sequence: page load → submit → token streaming</text>
+
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e1e1e"/></marker>
+    <marker id="ag2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22c55e"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker>
+    <marker id="ap2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b5cf6"/></marker>
+    <marker id="ay2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker>
+  </defs>
+
+  <!-- Actor headers -->
+  <g>
+    <rect x="80"  y="100" width="140" height="44" rx="8" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+    <text x="150" y="128" text-anchor="middle" class="actor">User</text>
+  </g>
+  <g>
+    <rect x="290" y="100" width="180" height="44" rx="8" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+    <text x="380" y="128" text-anchor="middle" class="actor">Browser + Datastar</text>
+  </g>
+  <g>
+    <rect x="540" y="100" width="160" height="44" rx="8" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="620" y="128" text-anchor="middle" class="actor">Server (session)</text>
+  </g>
+  <g>
+    <rect x="780" y="100" width="140" height="44" rx="8" fill="#fff3bf" stroke="#f59e0b" stroke-width="2"/>
+    <text x="850" y="128" text-anchor="middle" class="actor">Kit + LLM</text>
+  </g>
+
+  <!-- Lifelines -->
+  <line x1="150" y1="144" x2="150" y2="700" stroke="#bbb" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="380" y1="144" x2="380" y2="700" stroke="#bbb" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="620" y1="144" x2="620" y2="700" stroke="#bbb" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="850" y1="144" x2="850" y2="700" stroke="#bbb" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- Messages -->
+  <g>
+    <text x="265" y="180" text-anchor="middle" class="msg" fill="#1e1e1e">opens page</text>
+    <line x1="150" y1="195" x2="380" y2="195" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ab)"/>
+  </g>
+
+  <g>
+    <text x="500" y="225" text-anchor="middle" class="msg" fill="#15803d">GET /updates  (data-init)</text>
+    <line x1="380" y1="240" x2="620" y2="240" stroke="#22c55e" stroke-width="2" marker-end="url(#ag2)"/>
+    <text x="500" y="262" text-anchor="middle" class="note">— connection stays open forever —</text>
+  </g>
+
+  <g>
+    <text x="265" y="305" text-anchor="middle" class="msg" fill="#1e1e1e">types + submits</text>
+    <line x1="150" y1="320" x2="380" y2="320" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ab)"/>
+  </g>
+
+  <g>
+    <text x="500" y="345" text-anchor="middle" class="msg" fill="#b91c1c">POST /messages {input:'…'}</text>
+    <line x1="380" y1="360" x2="620" y2="360" stroke="#ef4444" stroke-width="2" marker-end="url(#ar2)"/>
+  </g>
+  <g>
+    <text x="500" y="385" text-anchor="middle" class="msg" fill="#b91c1c">204 No Content</text>
+    <line x1="620" y1="400" x2="380" y2="400" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar2)"/>
+  </g>
+
+  <g>
+    <text x="500" y="425" text-anchor="middle" class="msg" fill="#15803d">SSE: append user bubble</text>
+    <line x1="620" y1="440" x2="380" y2="440" stroke="#22c55e" stroke-width="2" marker-end="url(#ag2)"/>
+  </g>
+  <g>
+    <text x="500" y="465" text-anchor="middle" class="msg" fill="#15803d">SSE: append empty assistant bubble</text>
+    <line x1="620" y1="480" x2="380" y2="480" stroke="#22c55e" stroke-width="2" marker-end="url(#ag2)"/>
+  </g>
+
+  <g>
+    <text x="735" y="505" text-anchor="middle" class="msg" fill="#7c3aed">host.Prompt(input)</text>
+    <line x1="620" y1="520" x2="850" y2="520" stroke="#8b5cf6" stroke-width="2" marker-end="url(#ap2)"/>
+  </g>
+  <g>
+    <text x="735" y="545" text-anchor="middle" class="msg" fill="#9a5030">chunk: "Hello"</text>
+    <line x1="850" y1="560" x2="620" y2="560" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ay2)"/>
+  </g>
+  <g>
+    <text x="500" y="585" text-anchor="middle" class="msg" fill="#15803d">SSE: replace #m-2 outerHTML</text>
+    <line x1="620" y1="600" x2="380" y2="600" stroke="#22c55e" stroke-width="2" marker-end="url(#ag2)"/>
+  </g>
+  <g>
+    <text x="735" y="625" text-anchor="middle" class="msg" fill="#9a5030">chunk: " world"</text>
+    <line x1="850" y1="640" x2="620" y2="640" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ay2)"/>
+  </g>
+  <g>
+    <text x="500" y="665" text-anchor="middle" class="msg" fill="#15803d">SSE: replace #m-2 (now "Hello world")</text>
+    <line x1="620" y1="680" x2="380" y2="680" stroke="#22c55e" stroke-width="2" marker-end="url(#ag2)"/>
+  </g>
+
+  <text x="500" y="715" text-anchor="middle" class="sub">…repeats per token…</text>
+</svg>
