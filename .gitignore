@@ -24,3 +24,4 @@
 
 # Local diagrams server scratch
 /diagrams/.tmp/
+.kit.yml
